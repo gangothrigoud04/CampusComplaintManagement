@@ -1,13 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import AppIcon from '../components/AppIcon';
 import { useAuth } from '../context/AuthContext';
-import api, { getApiErrorMessage } from '../services/api';
+import { getApiErrorMessage } from '../services/api';
 
 const initialValues = {
   name: '',
   rollNumber: '',
-  departmentId: '',
+  departmentName: '',
   email: '',
   password: '',
 };
@@ -15,36 +15,10 @@ const initialValues = {
 function RegisterPage() {
   const { register, loading, user } = useAuth();
   const [values, setValues] = useState(initialValues);
-  const [departments, setDepartments] = useState([]);
-  const [departmentsLoading, setDepartmentsLoading] = useState(true);
-  const [departmentError, setDepartmentError] = useState('');
   const [error, setError] = useState('');
   const [registered, setRegistered] = useState(false);
-  const [departmentRetry, setDepartmentRetry] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    setDepartmentsLoading(true);
-    setDepartmentError('');
-    api.get('/auth/departments')
-      .then(({ data }) => {
-        if (!Array.isArray(data)) throw new Error('Department service returned an invalid response.');
-        if (active) setDepartments(data);
-      })
-      .catch((requestError) => {
-        if (active) {
-          setDepartments([]);
-          setDepartmentError(requestError.response?.data?.message
-            || (requestError.response ? 'Department options could not be loaded.' : 'Could not connect to the department service. Check that the backend is running and retry.'));
-        }
-      })
-      .finally(() => {
-        if (active) setDepartmentsLoading(false);
-      });
-    return () => { active = false; };
-  }, [departmentRetry]);
 
   if (!loading && user) return <Navigate to="/student/dashboard" replace />;
 
@@ -60,8 +34,13 @@ function RegisterPage() {
       key,
       key === 'password' ? value : value.trim(),
     ]));
-    if (!details.name || !details.rollNumber || !details.departmentId || !details.email || !details.password) {
+    if (!details.name || !details.rollNumber || !details.departmentName || !details.email || !details.password) {
       setError('Complete all five fields to create your student account.');
+      return;
+    }
+    const normalizedDepartment = details.departmentName.replace(/\s+/g, ' ');
+    if (normalizedDepartment.length > 120) {
+      setError('Department name must be 120 characters or fewer.');
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(details.email)) {
@@ -77,7 +56,7 @@ function RegisterPage() {
     try {
       const result = await register({
         ...details,
-        departmentId: Number(details.departmentId),
+        departmentName: normalizedDepartment,
       });
       if (result.user?.role !== 'STUDENT') {
         throw new Error('Registration returned an unexpected account role. Please contact support.');
@@ -117,14 +96,6 @@ function RegisterPage() {
             </div>
           )}
           {error && <div className="form-alert form-alert-error" role="alert">{error}</div>}
-          {departmentError && (
-            <div className="form-alert form-alert-error" role="alert">
-              {departmentError}{' '}
-              <button className="inline-retry" type="button" onClick={() => setDepartmentRetry((value) => value + 1)} disabled={departmentsLoading}>
-                {departmentsLoading ? 'Loading…' : 'Retry'}
-              </button>
-            </div>
-          )}
           {!registered && <form className="registration-form" onSubmit={handleSubmit}>
             <div className="field-group">
               <label htmlFor="register-name">Full Name</label>
@@ -139,14 +110,9 @@ function RegisterPage() {
             </div>
             <div className="field-group">
               <label htmlFor="register-department">Department</label>
-              <select id="register-department" name="departmentId" value={values.departmentId}
-                onChange={update} disabled={departmentsLoading || departments.length === 0} required>
-                <option value="">{departmentsLoading ? 'Loading departments…' : departments.length === 0 ? 'No departments available' : 'Select your department'}</option>
-                {departments.map((department) => <option key={department.id} value={department.id}>{department.name}</option>)}
-              </select>
-              {!departmentsLoading && departments.length === 0 && !departmentError && (
-                <small>No active departments are configured. Ask an administrator to set up an official department before registering.</small>
-              )}
+              <input id="register-department" name="departmentName" type="text" autoComplete="organization" maxLength="120"
+                placeholder="Enter your department name"
+                value={values.departmentName} onChange={update} required />
             </div>
             <div className="field-group">
               <label htmlFor="register-email">Email Address</label>
@@ -166,8 +132,7 @@ function RegisterPage() {
               </div>
               <small>At least 12 characters, including a letter and a number.</small>
             </div>
-            <button className="button button-primary button-large auth-submit" type="submit"
-              disabled={submitting || departmentsLoading || departments.length === 0 || Boolean(departmentError)}>
+            <button className="button button-primary button-large auth-submit" type="submit" disabled={submitting}>
               {submitting ? <><span className="button-spinner" /> Creating account…</> : 'Create student account'}
               {!submitting && <AppIcon name="arrow" size={18} />}
             </button>

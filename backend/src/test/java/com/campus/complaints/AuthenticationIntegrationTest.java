@@ -103,6 +103,53 @@ class AuthenticationIntegrationTest {
     }
 
     @Test
+    void registrationAcceptsManualDepartmentNameAndReusesExistingWithoutDuplicates() throws Exception {
+        String uniqueName = "Manual Dept " + UUID.randomUUID();
+        String firstEmail = uniqueEmail();
+        String firstRoll = "M1" + UUID.randomUUID().toString().substring(0, 8);
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"First Student\",\"email\":\"" + firstEmail
+                                + "\",\"password\":\"" + PASSWORD
+                                + "\",\"rollNumber\":\"" + firstRoll
+                                + "\",\"departmentName\":\"  " + uniqueName + "  \"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.user.role").value("STUDENT"));
+
+        User firstUser = userRepository.findByEmail(firstEmail).orElseThrow();
+        Department firstDepartment = departmentRepository.findById(firstUser.getDepartment().getId()).orElseThrow();
+        assertThat(firstDepartment.getName()).isEqualTo(uniqueName);
+
+        String secondEmail = uniqueEmail();
+        String secondRoll = "M2" + UUID.randomUUID().toString().substring(0, 8);
+        String variedCaseAndSpaces = uniqueName.toLowerCase().replace(" ", "   ");
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Second Student\",\"email\":\"" + secondEmail
+                                + "\",\"password\":\"" + PASSWORD
+                                + "\",\"rollNumber\":\"" + secondRoll
+                                + "\",\"departmentName\":\"" + variedCaseAndSpaces + "\"}"))
+                .andExpect(status().isCreated());
+
+        User secondUser = userRepository.findByEmail(secondEmail).orElseThrow();
+        assertThat(secondUser.getDepartment().getId()).isEqualTo(firstUser.getDepartment().getId());
+        assertThat(departmentRepository.findAll().stream()
+                .filter(d -> d.getName().equalsIgnoreCase(uniqueName)).count()).isEqualTo(1);
+    }
+
+    @Test
+    void registrationRequiresDepartmentNameOrDepartmentId() throws Exception {
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"No Dept Student\",\"email\":\"" + uniqueEmail()
+                                + "\",\"password\":\"" + PASSWORD
+                                + "\",\"rollNumber\":\"ND" + UUID.randomUUID().toString().substring(0, 8)
+                                + "\",\"departmentName\":\"   \"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Enter your department name."));
+    }
+
+    @Test
     void departmentSetupIsAdminOnlyAndCreatesUsableRegistrationOption() throws Exception {
         mockMvc.perform(post("/api/admin/departments")
                         .contentType(MediaType.APPLICATION_JSON)

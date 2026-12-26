@@ -4,7 +4,6 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
-import jakarta.validation.constraints.NotNull;
 
 public final class AuthRequests {
 
@@ -21,7 +20,8 @@ public final class AuthRequests {
             @NotBlank @Size(max = 40) String rollNumber,
             @Size(max = 100) String className,
             @Size(max = 40) String section,
-            @NotNull Long departmentId,
+            Long departmentId,
+            @Size(max = 120) String departmentName,
             UserRole role) {
     }
 

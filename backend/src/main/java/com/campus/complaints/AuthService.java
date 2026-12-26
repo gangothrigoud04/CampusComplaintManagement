@@ -1,6 +1,7 @@
 package com.campus.complaints;
 
 import jakarta.transaction.Transactional;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.slf4j.Logger;
@@ -52,7 +53,8 @@ public class AuthService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "An account with this roll number already exists.");
         }
 
-        User user = new User(request.name().trim(), email, UserRole.STUDENT, findDepartment(request.departmentId()));
+        Department department = resolveRegistrationDepartment(request.departmentId(), request.departmentName());
+        User user = new User(request.name().trim(), email, UserRole.STUDENT, department);
         user.setStudentDetails(
                 rollNumber,
                 request.className() == null ? null : request.className().trim(),
@@ -117,6 +119,29 @@ public class AuthService {
 
     private AuthResponse createAuthResponse(User user) {
         return new AuthResponse(jwtService.createAccessToken(user), "Bearer", UserProfileResponse.from(user));
+    }
+
+    private Department resolveRegistrationDepartment(Long departmentId, String departmentName) {
+        if (departmentName != null && !departmentName.isBlank()) {
+            String normalized = departmentName.trim().replaceAll("\\s+", " ");
+            if (normalized.length() > 120) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST, "Department name must be 120 characters or fewer.");
+            }
+            return departmentRepository.findByNameIgnoreCase(normalized)
+                    .orElseGet(() -> {
+                        try {
+                            return departmentRepository.saveAndFlush(new Department(normalized, null));
+                        } catch (DataIntegrityViolationException exception) {
+                            return departmentRepository.findByNameIgnoreCase(normalized)
+                                    .orElseThrow(() -> exception);
+                        }
+                    });
+        }
+        if (departmentId != null) {
+            return findDepartment(departmentId);
+        }
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Enter your department name.");
     }
 
     private Department findDepartment(Long departmentId) {

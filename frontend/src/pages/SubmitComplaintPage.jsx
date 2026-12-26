@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import DashboardLayout from '../components/DashboardLayout';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
+import { formatDateTimeIST } from '../utils/dateTime';
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const ACCEPTED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
@@ -152,7 +153,7 @@ function SubmitComplaintPage() {
               Your complaint was submitted successfully.
             </div>
             <h1 className="h3">Complaint {success.complaintId}</h1>
-            <p className="mb-1"><strong>Submitted:</strong> {new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(success.submittedAt))}</p>
+            <p className="mb-1"><strong>Submitted:</strong> {formatDateTimeIST(success.submittedAt)}</p>
             <p className="mb-4"><strong>Initial status:</strong> {success.status}</p>
             <div className="d-flex flex-wrap gap-2">
               <Link className="btn btn-primary" to={`${isFaculty ? '/faculty' : '/student'}/complaints/${success.id}`}>View complaint</Link>

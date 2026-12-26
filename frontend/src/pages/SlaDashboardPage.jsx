@@ -4,13 +4,10 @@ import AppIcon from '../components/AppIcon';
 import DashboardLayout from '../components/DashboardLayout';
 import { useAuth } from '../context/AuthContext';
 import api, { getApiErrorMessage } from '../services/api';
+import { formatDateTimeIST, getIstDateKey } from '../utils/dateTime';
 
 const pageSize = 20;
 const slaStatuses = ['ON_TRACK', 'DUE_SOON', 'OVERDUE', 'RESOLVED_WITHIN_SLA', 'RESOLVED_AFTER_SLA'];
-
-function formatDate(value) {
-  return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
-}
 
 function formatDuration(seconds) {
   const hours = Math.floor(Math.abs(seconds) / 3600);
@@ -125,7 +122,7 @@ function SlaDashboardPage() {
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.setAttribute('download', `sla-report-${new Date().toISOString().slice(0, 10)}.csv`);
+      link.setAttribute('download', `sla-report-${getIstDateKey(new Date())}.csv`);
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -178,7 +175,7 @@ function SlaDashboardPage() {
       <div className="print-only report-print-header">
         <h2>CampusCare — SLA & Escalation Report</h2>
         <p className="report-meta">
-          <strong>Generated:</strong> {new Date().toLocaleString()} | <strong>Matching Records:</strong> {pageData?.totalElements ?? 0} | <strong>Filters:</strong> {Object.values(filters).some(Boolean) ? [status ? `Status: ${status}` : '', priority ? `Priority: ${priority}` : '', escalationLevel !== '' ? `Escalation: Level ${escalationLevel}` : '', assignedStaffId ? `Staff: #${assignedStaffId}` : '', minimumOverdueHours !== '' ? `Overdue >= ${minimumOverdueHours}h` : '', deadlineFrom ? `From: ${deadlineFrom}` : '', deadlineTo ? `To: ${deadlineTo}` : ''].filter(Boolean).join(' · ') : 'All'}
+          <strong>Generated:</strong> {formatDateTimeIST(new Date())} IST | <strong>Matching Records:</strong> {pageData?.totalElements ?? 0} | <strong>Filters:</strong> {Object.values(filters).some(Boolean) ? [status ? `Status: ${status}` : '', priority ? `Priority: ${priority}` : '', escalationLevel !== '' ? `Escalation: Level ${escalationLevel}` : '', assignedStaffId ? `Staff: #${assignedStaffId}` : '', minimumOverdueHours !== '' ? `Overdue >= ${minimumOverdueHours}h` : '', deadlineFrom ? `From: ${deadlineFrom}` : '', deadlineTo ? `To: ${deadlineTo}` : ''].filter(Boolean).join(' · ') : 'All'}
         </p>
         <hr />
       </div>
@@ -271,7 +268,7 @@ function SlaDashboardPage() {
                           <span className="table-secondary">{complaint.title}</span></td>
                         <td>{complaint.priority}</td>
                         <td>{complaint.assignedStaff || 'Unassigned'}</td>
-                        <td><time dateTime={complaint.deadlineAt}>{formatDate(complaint.deadlineAt)}</time></td>
+                        <td><time dateTime={complaint.deadlineAt}>{formatDateTimeIST(complaint.deadlineAt)}</time></td>
                         <td>{complaint.status.startsWith('RESOLVED')
                           ? 'Stopped'
                           : complaint.secondsUntilDeadline < 0
@@ -283,7 +280,7 @@ function SlaDashboardPage() {
                           <span>Level {complaint.escalationLevel}</span>
                           {complaint.escalationHistory.length > 0 && (
                             <span className="table-secondary">
-                              {complaint.escalationHistory.map((item) => `L${item.level} · ${formatDate(item.escalatedAt)} · ${item.reason}`).join('; ')}
+                              {complaint.escalationHistory.map((item) => `L${item.level} · ${formatDateTimeIST(item.escalatedAt)} · ${item.reason}`).join('; ')}
                             </span>
                           )}
                         </td>

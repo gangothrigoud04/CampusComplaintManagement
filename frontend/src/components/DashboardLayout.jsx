@@ -32,6 +32,7 @@ function DashboardLayout({ role, title, eyebrow, actions, children }) {
       { label: 'All complaints', to: '/admin/complaints', icon: 'clipboard' },
       { label: 'SLA Overview', to: '/admin/sla', icon: 'clock' },
       { label: 'Audit Trail', to: '/admin/audit-trail', icon: 'clock' },
+      { label: 'Complaint Categories', to: '/admin/categories', icon: 'clipboard' },
       { label: 'People & departments', to: '/admin/people', icon: 'users' },
     ],
   }[role];

@@ -13,6 +13,7 @@ import jakarta.persistence.UniqueConstraint;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 
 @Entity
 @Table(name = "notifications", uniqueConstraints = @UniqueConstraint(
@@ -100,7 +101,7 @@ public class Notification {
 
     public void markRead() {
         if (readAt == null) {
-            readAt = LocalDateTime.now();
+            readAt = LocalDateTime.now(ZoneOffset.UTC);
         }
     }
 }

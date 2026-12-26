@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import DashboardLayout from '../components/DashboardLayout';
 import api, { getApiErrorMessage } from '../services/api';
+import { formatDateTimeIST, getIstDateKey } from '../utils/dateTime';
 
 const pageSize = 20;
 const actionTypes = [
@@ -24,11 +25,6 @@ const actionTypes = [
   'DEPARTMENT_DEACTIVATED',
   'DEPARTMENT_ACTIVATED',
 ];
-
-function formatDate(value) {
-  return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
-    .format(new Date(value));
-}
 
 function formatState(value) {
   if (!value) return 'Not recorded';
@@ -112,7 +108,7 @@ function AuditTrailPage() {
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.setAttribute('download', `audit-trail-${new Date().toISOString().slice(0, 10)}.csv`);
+      link.setAttribute('download', `audit-trail-${getIstDateKey(new Date())}.csv`);
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -162,7 +158,7 @@ function AuditTrailPage() {
       <div className="print-only report-print-header">
         <h2>CampusCare — Audit Trail Report</h2>
         <p className="report-meta">
-          <strong>Generated:</strong> {new Date().toLocaleString()} | <strong>Matching Records:</strong> {totalElements} | <strong>Filters:</strong> {(search || action || role || from || to) ? [search ? `Search: "${search}"` : '', action ? `Action: ${action}` : '', role ? `Role: ${role}` : '', from ? `From: ${from}` : '', to ? `To: ${to}` : ''].filter(Boolean).join(' · ') : 'All'}
+          <strong>Generated:</strong> {formatDateTimeIST(new Date())} IST | <strong>Matching Records:</strong> {totalElements} | <strong>Filters:</strong> {(search || action || role || from || to) ? [search ? `Search: "${search}"` : '', action ? `Action: ${action}` : '', role ? `Role: ${role}` : '', from ? `From: ${from}` : '', to ? `To: ${to}` : ''].filter(Boolean).join(' · ') : 'All'}
         </p>
         <hr />
       </div>
@@ -240,7 +236,7 @@ function AuditTrailPage() {
                 <tbody>
                   {records.map((record) => (
                     <tr key={record.id}>
-                      <td><time dateTime={record.createdAt}>{formatDate(record.createdAt)}</time></td>
+                      <td><time dateTime={record.createdAt}>{formatDateTimeIST(record.createdAt)}</time></td>
                       <td>
                         <span className="table-primary">{record.actorName}</span>
                         <span className="table-secondary">

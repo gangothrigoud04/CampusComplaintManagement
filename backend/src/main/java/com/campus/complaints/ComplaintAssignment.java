@@ -12,6 +12,7 @@ import jakarta.persistence.Table;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 
 @Entity
 @Table(name = "complaint_assignments")
@@ -82,6 +83,6 @@ public class ComplaintAssignment {
     }
 
     public void unassign() {
-        this.unassignedAt = LocalDateTime.now();
+        this.unassignedAt = LocalDateTime.now(ZoneOffset.UTC);
     }
 }

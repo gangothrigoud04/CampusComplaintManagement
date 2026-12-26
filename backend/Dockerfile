@@ -27,4 +27,4 @@ ENV PORT=8080
 EXPOSE 8080
 
 # Make the application listen on the port provided by the PORT environment variable
-ENTRYPOINT ["sh", "-c", "java -Dserver.port=${PORT:-8080} -jar app.jar"]
+ENTRYPOINT ["sh", "-c", "java -Duser.timezone=UTC -Dserver.port=${PORT:-8080} -jar app.jar"]

@@ -11,6 +11,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
+import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -99,7 +100,7 @@ public class FacultyDashboardService {
         for (ComplaintStatus status : ComplaintStatus.values()) {
             statuses.add(new Count(status.name(), statusCounts.getOrDefault(status, 0L)));
         }
-        LocalDate firstMonth = YearMonth.now().minusMonths(11).atDay(1);
+        LocalDate firstMonth = YearMonth.now(ZoneOffset.UTC).minusMonths(11).atDay(1);
         Map<YearMonth, Long> monthlyCounts = new HashMap<>();
         for (Object[] row : complaintRepository.countCampusStudentComplaintsCreatedByMonth(
                 UserRole.STUDENT, firstMonth.atStartOfDay())) {

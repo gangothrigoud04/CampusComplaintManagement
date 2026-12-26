@@ -105,6 +105,7 @@ function AppRoutes() {
       <Route path="/admin/dashboard" element={<AdminOverviewRoute />} />
       <Route path="/admin/analytics" element={<ProtectedRoute role="ADMIN"><AdminAnalyticsPage /></ProtectedRoute>} />
       <Route path="/admin/people" element={<ProtectedRoute role="ADMIN"><AdminPortalPage section="people" /></ProtectedRoute>} />
+      <Route path="/admin/categories" element={<ProtectedRoute role="ADMIN"><AdminPortalPage section="categories" /></ProtectedRoute>} />
       <Route path="/admin/complaints" element={<ProtectedRoute role="ADMIN"><AdminComplaintsPage /></ProtectedRoute>} />
       <Route path="/admin/sla" element={<ProtectedRoute role="ADMIN"><SlaDashboardPage /></ProtectedRoute>} />
       <Route path="/admin/audit-trail" element={<ProtectedRoute role="ADMIN"><AuditTrailPage /></ProtectedRoute>} />

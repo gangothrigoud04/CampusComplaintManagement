@@ -90,7 +90,7 @@ public class AdminAnalyticsController {
                     .append(w.totalHandled()).append("\r\n");
         }
 
-        String filename = "admin-analytics-" + LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE) + ".csv";
+        String filename = "admin-analytics-" + UtcTimeConfiguration.istToday().format(DateTimeFormatter.BASIC_ISO_DATE) + ".csv";
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
                 .contentType(MediaType.parseMediaType("text/csv; charset=UTF-8"))

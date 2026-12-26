@@ -4,6 +4,7 @@ import ComplaintAssignmentEditor from '../components/ComplaintAssignmentEditor';
 import DashboardLayout from '../components/DashboardLayout';
 import api from '../services/api';
 import { complaintStatuses, filterAdminComplaints } from '../utils/complaints';
+import { formatDateTimeIST, getIstDateKey } from '../utils/dateTime';
 
 const pageSize = 10;
 
@@ -40,7 +41,7 @@ function AdminComplaintsPage() {
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.setAttribute('download', `complaints-register-${new Date().toISOString().slice(0, 10)}.csv`);
+      link.setAttribute('download', `complaints-register-${getIstDateKey(new Date())}.csv`);
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -133,7 +134,7 @@ function AdminComplaintsPage() {
       <div className="print-only report-print-header">
         <h2>CampusCare — Complaint Register Report</h2>
         <p className="report-meta">
-          <strong>Generated:</strong> {new Date().toLocaleString()} | <strong>Matching Records:</strong> {filtered.length} of {complaints.length} | <strong>Filters:</strong> {hasFilters ? [query ? `Search: "${query}"` : '', status ? `Status: ${status}` : '', category ? `Category: ${category}` : '', priority ? `Priority: ${priority}` : '', department ? `Dept: ${department}` : ''].filter(Boolean).join(' · ') : 'All'}
+          <strong>Generated:</strong> {formatDateTimeIST(new Date())} IST | <strong>Matching Records:</strong> {filtered.length} of {complaints.length} | <strong>Filters:</strong> {hasFilters ? [query ? `Search: "${query}"` : '', status ? `Status: ${status}` : '', category ? `Category: ${category}` : '', priority ? `Priority: ${priority}` : '', department ? `Dept: ${department}` : ''].filter(Boolean).join(' · ') : 'All'}
         </p>
         <hr />
       </div>

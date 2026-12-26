@@ -11,9 +11,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import org.hibernate.annotations.CreationTimestamp;
-
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 
 @Entity
 @Table(name = "complaint_status_history")
@@ -42,7 +41,6 @@ public class ComplaintStatusHistory {
     @Column(length = 1000)
     private String note;
 
-    @CreationTimestamp
     @Column(name = "changed_at", nullable = false, updatable = false)
     private LocalDateTime changedAt;
 
@@ -56,6 +54,7 @@ public class ComplaintStatusHistory {
         this.previousStatus = previousStatus;
         this.newStatus = newStatus;
         this.note = note;
+        this.changedAt = LocalDateTime.now(ZoneOffset.UTC);
     }
 
     public Long getId() {

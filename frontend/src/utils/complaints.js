@@ -1,3 +1,5 @@
+import { parseUtcDate } from './dateTime.js';
+
 export const complaintStatuses = Object.freeze([
   'SUBMITTED',
   'UNDER_REVIEW',
@@ -20,7 +22,8 @@ export function filterAndSortComplaints(complaints, { query = '', status = '' } 
         || `${complaint.complaintId} ${complaint.title}`.toLocaleLowerCase().includes(normalizedQuery);
       return matchesSearch && (!status || complaint.status === status);
     })
-    .sort((first, second) => new Date(second.submittedAt) - new Date(first.submittedAt));
+    .sort((first, second) => (parseUtcDate(second.submittedAt)?.getTime() ?? 0)
+      - (parseUtcDate(first.submittedAt)?.getTime() ?? 0));
 }
 
 export function summarizeComplaints(complaints) {

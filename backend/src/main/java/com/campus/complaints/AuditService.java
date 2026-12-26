@@ -186,7 +186,7 @@ public class AuditService {
         sb.append("Audit ID,Timestamp,Actor Name,Actor Role,Action Type,Entity Type,Entity Reference,Complaint Reference,Description\n");
         for (AuditEntry entry : entries) {
             sb.append(escape(entry.getEventKey())).append(",")
-                    .append(escape(entry.getCreatedAt() != null ? entry.getCreatedAt().toString() : "")).append(",")
+                    .append(escape(UtcTimeConfiguration.formatIstDisplay(entry.getCreatedAt()))).append(",")
                     .append(escape(entry.getActorName())).append(",")
                     .append(escape(entry.getActorRole())).append(",")
                     .append(escape(entry.getActionType())).append(",")

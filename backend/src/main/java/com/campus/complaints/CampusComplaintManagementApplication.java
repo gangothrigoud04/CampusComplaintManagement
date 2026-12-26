@@ -9,6 +9,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 public class CampusComplaintManagementApplication {
 
     public static void main(String[] args) {
+        UtcTimeConfiguration.enforceUtcDefault();
         SpringApplication.run(CampusComplaintManagementApplication.class, args);
     }
 }

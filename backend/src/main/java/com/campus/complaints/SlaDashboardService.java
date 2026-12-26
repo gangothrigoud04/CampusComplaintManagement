@@ -259,15 +259,15 @@ public class SlaDashboardService {
                     .append(escapeCsv(complaint.getPriority().name())).append(',')
                     .append(escapeCsv(complaint.getStatus().name())).append(',')
                     .append(escapeCsv(assignedStaff)).append(',')
-                    .append(escapeCsv(complaint.getCreatedAt().toString())).append(',')
+                    .append(escapeCsv(UtcTimeConfiguration.formatIstDisplay(complaint.getCreatedAt()))).append(',')
                     .append(complaint.getSlaTargetHours()).append(',')
-                    .append(escapeCsv(complaint.getSlaDueSoonAt() != null ? complaint.getSlaDueSoonAt().toString() : "")).append(',')
-                    .append(escapeCsv(complaint.getResolutionDeadlineAt() != null ? complaint.getResolutionDeadlineAt().toString() : "")).append(',')
-                    .append(escapeCsv(complaint.getResolvedAt() != null ? complaint.getResolvedAt().toString() : "")).append(',')
+                    .append(escapeCsv(UtcTimeConfiguration.formatIstDisplay(complaint.getSlaDueSoonAt()))).append(',')
+                    .append(escapeCsv(UtcTimeConfiguration.formatIstDisplay(complaint.getResolutionDeadlineAt()))).append(',')
+                    .append(escapeCsv(UtcTimeConfiguration.formatIstDisplay(complaint.getResolvedAt()))).append(',')
                     .append(escapeCsv(assessment.status().name())).append(',')
                     .append(assessment.secondsUntilDeadline() < 0 ? Math.abs(assessment.secondsUntilDeadline()) / 3600 : 0).append(',')
                     .append(complaint.getEscalationLevel()).append(',')
-                    .append(escapeCsv(complaint.getLastEscalationAt() != null ? complaint.getLastEscalationAt().toString() : ""))
+                    .append(escapeCsv(UtcTimeConfiguration.formatIstDisplay(complaint.getLastEscalationAt())))
                     .append("\r\n");
         }
         return csv.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);

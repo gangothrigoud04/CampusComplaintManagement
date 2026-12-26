@@ -82,7 +82,7 @@ public class FacultyDashboardController {
                     .append(csvCell(row.priority().name())).append(',')
                     .append(csvCell(row.status().name())).append(',')
                     .append(csvCell(String.join("; ", row.assignedStaff()))).append(',')
-                    .append(csvCell(row.submittedAt().toString())).append("\r\n");
+                    .append(csvCell(UtcTimeConfiguration.formatIstDisplay(row.submittedAt()))).append("\r\n");
         }
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType("text/csv; charset=UTF-8"))

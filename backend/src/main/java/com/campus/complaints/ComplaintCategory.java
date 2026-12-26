@@ -68,4 +68,17 @@ public class ComplaintCategory {
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
     }
+
+    public void update(String name, String description) {
+        this.name = name;
+        this.description = description;
+    }
+
+    public void deactivate() {
+        this.active = false;
+    }
+
+    public void activate() {
+        this.active = true;
+    }
 }

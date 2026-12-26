@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import AppIcon from './AppIcon';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
+import { formatDateTimeIST } from '../utils/dateTime';
 
 let unreadCountRequest;
 
@@ -12,11 +13,6 @@ const complaintPathForRole = {
   FACULTY: '/faculty/complaints',
   STUDENT: '/student/complaints',
 };
-
-function formatDate(value) {
-  return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
-    .format(new Date(value));
-}
 
 function NotificationBell({ role }) {
   const { user, loading: authLoading } = useAuth();
@@ -240,7 +236,7 @@ function NotificationBell({ role }) {
                 <button className="notification-open" type="button" onClick={() => openNotification(notification)}>
                   <span className="notification-title">{notification.title}</span>
                   <span className="notification-message">{notification.message}</span>
-                  <time dateTime={notification.createdAt}>{formatDate(notification.createdAt)}</time>
+                  <time dateTime={notification.createdAt}>{formatDateTimeIST(notification.createdAt)}</time>
                   {notification.complaintCode && <span className="notification-complaint">{notification.complaintCode}</span>}
                 </button>
                 {!notification.read && (

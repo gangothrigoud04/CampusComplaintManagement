@@ -11,7 +11,11 @@ public record SlaAssessment(SlaStatus status, long secondsUntilDeadline) {
             SlaStatus status = !complaint.getResolvedAt().isAfter(deadline)
                     ? SlaStatus.RESOLVED_WITHIN_SLA
                     : SlaStatus.RESOLVED_AFTER_SLA;
-            return new SlaAssessment(status, Duration.between(now, deadline).getSeconds());
+            // Freeze countdown at the moment of resolution, not at "now".
+            // Positive = resolved before deadline; negative = resolved after.
+            long frozen = Duration.between(complaint.getResolvedAt(), deadline).getSeconds();
+            return new SlaAssessment(status, frozen);
+
         }
         if (!now.isBefore(deadline)) {
             return new SlaAssessment(SlaStatus.OVERDUE, Duration.between(now, deadline).getSeconds());

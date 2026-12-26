@@ -2,9 +2,7 @@ import { Link } from 'react-router-dom';
 import AuthenticatedComplaintImage from './AuthenticatedComplaintImage';
 import StatusBadge from './StatusBadge';
 
-function formatDate(value) {
-  return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date(value));
-}
+import { formatDateTimeIST } from '../utils/dateTime';
 
 function ComplaintTable({
   complaints,
@@ -71,7 +69,7 @@ function ComplaintTable({
               {showAssignments && <td>{complaint.assignedStaff?.length ? complaint.assignedStaff.join(', ') : 'Unassigned'}</td>}
               {renderAssignmentAction && <td>{renderAssignmentAction(complaint)}</td>}
               <td><span className={`priority-text priority-${String(complaint.priority).toLowerCase()}`}>{complaint.priority}</span></td>
-              <td>{formatDate(complaint.submittedAt)}</td>
+              <td><time dateTime={complaint.submittedAt}>{formatDateTimeIST(complaint.submittedAt)}</time></td>
               <td><StatusBadge status={complaint.status} /></td>
               <td><Link className="table-action" to={`${detailBase}/${complaint.id}`}>View</Link></td>
             </tr>

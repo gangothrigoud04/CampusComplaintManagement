@@ -5,6 +5,7 @@ import AuthenticatedComplaintImage from '../components/AuthenticatedComplaintIma
 import StatusBadge from '../components/StatusBadge';
 import ComplaintAssignmentEditor from '../components/ComplaintAssignmentEditor';
 import api, { getApiErrorMessage } from '../services/api';
+import { formatDateTimeIST } from '../utils/dateTime';
 
 function nextStaffAction(status) {
   if (status === 'SUBMITTED' || status === 'UNDER_REVIEW') {
@@ -320,12 +321,11 @@ function ComplaintDetailsPage() {
               <div><span>Location</span><strong>{complaint.location}</strong></div>
               <div><span>Priority</span><strong>{complaint.priority}</strong></div>
               {complaint.department && user?.role !== 'ADMIN' && <div><span>Department</span><strong>{complaint.department}</strong></div>}
-              <div><span>Submitted</span><strong>{new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(complaint.submittedAt))}</strong></div>
-              <div><span>Last updated</span><strong>{new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(complaint.updatedAt))}</strong></div>
+              <div><span>Submitted</span><strong>{formatDateTimeIST(complaint.submittedAt)}</strong></div>
+              <div><span>Last updated</span><strong>{formatDateTimeIST(complaint.updatedAt)}</strong></div>
               {(user?.role === 'STAFF' || user?.role === 'FACULTY') && complaint.sla && (
                 <>
-                  <div><span>SLA deadline</span><strong>{new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
-                    .format(new Date(complaint.sla.deadlineAt))}</strong></div>
+                  <div><span>SLA deadline</span><strong>{formatDateTimeIST(complaint.sla.deadlineAt)}</strong></div>
                   <div><span>SLA status</span><strong>{complaint.sla.status.replaceAll('_', ' ')}</strong></div>
                   <div><span>Escalation level</span><strong>{complaint.sla.escalationLevel}</strong></div>
                 </>
@@ -334,8 +334,7 @@ function ComplaintDetailsPage() {
                 <div><span>Assigned staff</span><strong>{complaint.assignedStaff.join(', ')}</strong></div>
               )}
               {user?.role === 'FACULTY' && complaint.currentAssignment?.assignedAt && (
-                <div><span>Assigned at</span><strong>{new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
-                  .format(new Date(complaint.currentAssignment.assignedAt))}</strong></div>
+                <div><span>Assigned at</span><strong>{formatDateTimeIST(complaint.currentAssignment.assignedAt)}</strong></div>
               )}
             </div>
             <div className="details-description"><h2>Description</h2><p>{complaint.description}</p></div>
@@ -448,8 +447,7 @@ function ComplaintDetailsPage() {
                         <strong>{entry.authorName} <span className="comment-author-role">{entry.authorRole}</span></strong>
                         <p>{entry.content}</p>
                         <time dateTime={entry.createdAt}>
-                          {new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
-                            .format(new Date(entry.createdAt))}
+                          {formatDateTimeIST(entry.createdAt)}
                         </time>
                       </div>
                     </li>
@@ -493,8 +491,7 @@ function ComplaintDetailsPage() {
                           <strong>{entry.authorName} <span className="comment-author-role">{entry.authorRole}</span></strong>
                           <p>{entry.content}</p>
                           <time dateTime={entry.createdAt}>
-                            {new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
-                              .format(new Date(entry.createdAt))}
+                            {formatDateTimeIST(entry.createdAt)}
                           </time>
                         </div>
                       </li>
@@ -532,8 +529,7 @@ function ComplaintDetailsPage() {
                             <strong>{entry.authorName}</strong>
                             <p>{entry.note}</p>
                             <time dateTime={entry.createdAt}>
-                              {new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
-                                .format(new Date(entry.createdAt))}
+                              {formatDateTimeIST(entry.createdAt)}
                             </time>
                           </div>
                         </li>
@@ -559,8 +555,7 @@ function ComplaintDetailsPage() {
                         <div className="status-history-meta">
                           {entry.actorName && <strong>{entry.actorName}</strong>}
                           <time dateTime={entry.changedAt}>
-                            {new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
-                              .format(new Date(entry.changedAt))}
+                            {formatDateTimeIST(entry.changedAt)}
                           </time>
                         </div>
                         {entry.note && <p>{entry.note}</p>}
@@ -582,8 +577,7 @@ function ComplaintDetailsPage() {
                 {complaint.resolutionProof ? (
                   <>
                     <p>Uploaded by {complaint.resolutionProof.staffName} on{' '}
-                      {new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
-                        .format(new Date(complaint.resolutionProof.uploadedAt))}
+                      {formatDateTimeIST(complaint.resolutionProof.uploadedAt)}
                     </p>
                     {complaint.resolutionProof.note && <p>{complaint.resolutionProof.note}</p>}
                     {resolutionProofUrl

@@ -51,7 +51,7 @@ public class AdminSlaController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate deadlineTo) {
         byte[] csv = slaDashboardService.exportCsv(principal, status, priority, escalationLevel, assignedStaffId,
                 minimumOverdueHours, deadlineFrom, deadlineTo);
-        String filename = "sla-records-" + LocalDate.now().format(java.time.format.DateTimeFormatter.BASIC_ISO_DATE) + ".csv";
+        String filename = "sla-records-" + UtcTimeConfiguration.istToday().format(java.time.format.DateTimeFormatter.BASIC_ISO_DATE) + ".csv";
         return org.springframework.http.ResponseEntity.ok()
                 .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
                 .contentType(org.springframework.http.MediaType.parseMediaType("text/csv; charset=UTF-8"))

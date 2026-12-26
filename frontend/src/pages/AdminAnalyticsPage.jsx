@@ -4,6 +4,7 @@ import DashboardLayout from '../components/DashboardLayout';
 import MetricCard from '../components/MetricCard';
 import HorizontalBars from '../components/HorizontalBars';
 import api from '../services/api';
+import { formatDateTimeIST, getIstDateKey } from '../utils/dateTime';
 
 const statusPalette = {
   SUBMITTED: '#d99b27',
@@ -102,7 +103,7 @@ function AdminAnalyticsPage() {
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.setAttribute('download', `admin-analytics-${new Date().toISOString().slice(0, 10)}.csv`);
+      link.setAttribute('download', `admin-analytics-${getIstDateKey(new Date())}.csv`);
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -188,7 +189,7 @@ function AdminAnalyticsPage() {
         <h2>CampusCare — Campus Complaint Management System</h2>
         <h3>Administrative Analytics & SLA Performance Report</h3>
         <p className="report-meta">
-          <strong>Generated:</strong> {new Date().toLocaleString()} | <strong>Filter Scope:</strong>{' '}
+          <strong>Generated:</strong> {formatDateTimeIST(new Date())} IST | <strong>Filter Scope:</strong>{' '}
           {hasFilters
             ? [
                 from ? `From: ${from}` : '',

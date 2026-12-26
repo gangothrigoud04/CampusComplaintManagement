@@ -91,7 +91,7 @@ public class ComplaintService {
                 CampusLocation location = locationRepository
                         .findFirstByBuildingIgnoreCaseAndRoomIsNull(locationName)
                         .orElseGet(() -> locationRepository.save(new CampusLocation(locationName, null, null)));
-                String complaintCode = "CMP-" + LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE)
+                String complaintCode = "CMP-" + UtcTimeConfiguration.istToday().format(DateTimeFormatter.BASIC_ISO_DATE)
                         + "-" + UUID.randomUUID().toString().replace("-", "").substring(0, 12).toUpperCase(Locale.ROOT);
                 Complaint complaint = new Complaint(
                         reporter,
@@ -131,6 +131,13 @@ public class ComplaintService {
             }
             throw exception;
         }
+    }
+
+    @Transactional(readOnly = true)
+    public List<ComplaintResponse.CategoryOption> categories() {
+        return categoryRepository.findByActiveTrueOrderByNameAsc().stream()
+                .map(c -> new ComplaintResponse.CategoryOption(c.getId(), c.getName()))
+                .toList();
     }
 
     @Transactional(readOnly = true)
@@ -515,11 +522,6 @@ public class ComplaintService {
         return imageStorage.read(proof.getImageReference());
     }
 
-    public List<ComplaintResponse.CategoryOption> categories() {
-        return categoryRepository.findByActiveTrueOrderByNameAsc().stream()
-                .map(category -> new ComplaintResponse.CategoryOption(category.getId(), category.getName()))
-                .toList();
-    }
 
     private Complaint findAuthorizedComplaint(AuthenticatedUser principal, Long complaintId) {
         Complaint complaint = complaintRepository.findById(complaintId)
@@ -655,9 +657,9 @@ public class ComplaintService {
                     .append(escapeCsv(c.department())).append(",")
                     .append(escapeCsv(c.location())).append(",")
                     .append(escapeCsv(c.reporterName())).append(",")
-                    .append(escapeCsv(c.submittedAt() != null ? c.submittedAt().toString() : "")).append(",")
+                    .append(escapeCsv(UtcTimeConfiguration.formatIstDisplay(c.submittedAt()))).append(",")
                     .append(escapeCsv(c.sla() != null ? String.valueOf(c.sla().targetHours()) : "")).append(",")
-                    .append(escapeCsv(c.sla() != null && c.sla().resolvedAt() != null ? c.sla().resolvedAt().toString() : "")).append(",")
+                    .append(escapeCsv(c.sla() != null ? UtcTimeConfiguration.formatIstDisplay(c.sla().resolvedAt()) : "")).append(",")
                     .append(escapeCsv(assignedStaff)).append("\n");
         }
         return sb.toString().getBytes(StandardCharsets.UTF_8);

@@ -62,4 +62,14 @@ public final class AuthRequests {
             @Size(max = 100) String className,
             @Size(max = 40) String section) {
     }
+
+    public record CreateCategoryRequest(
+            @NotBlank @Size(max = 120) String name,
+            @Size(max = 500) String description) {
+    }
+
+    public record UpdateCategoryRequest(
+            @NotBlank @Size(max = 120) String name,
+            @Size(max = 500) String description) {
+    }
 }

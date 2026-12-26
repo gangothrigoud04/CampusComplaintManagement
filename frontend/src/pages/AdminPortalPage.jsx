@@ -8,19 +8,18 @@ import MetricCard from '../components/MetricCard';
 import StatusDonut from '../components/StatusDonut';
 import api from '../services/api';
 import { summarizeAdminComplaints } from '../utils/complaints';
+import { formatMonthIST, getIstMonthKey } from '../utils/dateTime';
 
 const initialProvision = { name: '', email: '', password: '', role: 'STAFF', departmentId: '' };
-
-function currentMonthLabel(date) {
-  return new Intl.DateTimeFormat(undefined, { month: 'short' }).format(date);
-}
 
 function AdminPortalPage({ section = 'overview' }) {
   const location = useLocation();
   const isPeopleSection = section === 'people' || location.hash === '#people';
+  const isCategoriesSection = section === 'categories';
   const [complaints, setComplaints] = useState([]);
   const [users, setUsers] = useState([]);
   const [departments, setDepartments] = useState([]);
+  const [adminCategories, setAdminCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [query, setQuery] = useState('');
@@ -28,12 +27,16 @@ function AdminPortalPage({ section = 'overview' }) {
   const [roleFilter, setRoleFilter] = useState('');
   const [provision, setProvision] = useState(initialProvision);
   const [departmentForm, setDepartmentForm] = useState({ name: '', description: '' });
+  const [categoryForm, setCategoryForm] = useState({ name: '', description: '' });
   const [editingUser, setEditingUser] = useState(null);
   const [userEditForm, setUserEditForm] = useState(null);
   const [editingDepartment, setEditingDepartment] = useState(null);
   const [departmentEditForm, setDepartmentEditForm] = useState(null);
+  const [editingCategory, setEditingCategory] = useState(null);
+  const [categoryEditForm, setCategoryEditForm] = useState(null);
   const [savingUser, setSavingUser] = useState(false);
   const [savingDepartment, setSavingDepartment] = useState(false);
+  const [savingCategory, setSavingCategory] = useState(false);
   const [notice, setNotice] = useState('');
   const [formError, setFormError] = useState('');
 
@@ -41,14 +44,16 @@ function AdminPortalPage({ section = 'overview' }) {
     setLoading(true);
     setError('');
     try {
-      const [complaintResponse, userResponse, departmentResponse] = await Promise.all([
+      const [complaintResponse, userResponse, departmentResponse, categoryResponse] = await Promise.all([
         api.get('/complaints'),
         api.get('/admin/users'),
         api.get('/admin/departments'),
+        api.get('/admin/categories'),
       ]);
       setComplaints(complaintResponse.data);
       setUsers(userResponse.data);
       setDepartments(departmentResponse.data);
+      setAdminCategories(categoryResponse.data);
     } catch (requestError) {
       setError(requestError.response?.data?.message || 'Administrative data could not be loaded. Please retry.');
     } finally {
@@ -81,18 +86,13 @@ function AdminPortalPage({ section = 'overview' }) {
     label: department.name,
     value: users.filter((user) => user.departmentId === department.id).length,
   })).filter((item) => item.value > 0).sort((a, b) => b.value - a.value).slice(0, 6);
+  const [currentIstYear, currentIstMonth] = getIstMonthKey(new Date()).split('-').map(Number);
   const monthlyIntake = Array.from({ length: 6 }, (_, offset) => {
-    const month = new Date();
-    month.setDate(1);
-    month.setMonth(month.getMonth() - (5 - offset));
-    const year = month.getFullYear();
-    const monthIndex = month.getMonth();
+    const month = new Date(Date.UTC(currentIstYear, currentIstMonth - 1 - (5 - offset), 15));
+    const key = getIstMonthKey(month);
     return {
-      label: currentMonthLabel(month),
-      value: complaints.filter((complaint) => {
-        const submitted = new Date(complaint.submittedAt);
-        return submitted.getFullYear() === year && submitted.getMonth() === monthIndex;
-      }).length,
+      label: formatMonthIST(month),
+      value: complaints.filter((complaint) => getIstMonthKey(complaint.submittedAt) === key).length,
     };
   });
 
@@ -264,10 +264,88 @@ function AdminPortalPage({ section = 'overview' }) {
     }
   };
 
+  const submitCategory = async (event) => {
+    event.preventDefault();
+    if (savingCategory) return;
+    setFormError('');
+    setNotice('');
+    setSavingCategory(true);
+    try {
+      await api.post('/admin/categories', {
+        name: categoryForm.name.trim(),
+        description: categoryForm.description.trim() || null,
+      });
+      setCategoryForm({ name: '', description: '' });
+      setNotice('Complaint category created and available for submissions.');
+      const { data } = await api.get('/admin/categories');
+      setAdminCategories(data);
+    } catch (requestError) {
+      setFormError(requestError.response?.data?.message || 'Category could not be created.');
+    } finally {
+      setSavingCategory(false);
+    }
+  };
+
+  const startEditingCategory = (category) => {
+    setEditingCategory(category.id);
+    setCategoryEditForm({ name: category.name, description: category.description || '' });
+    setFormError('');
+    setNotice('');
+  };
+
+  const submitCategoryUpdate = async (event) => {
+    event.preventDefault();
+    setSavingCategory(true);
+    setFormError('');
+    setNotice('');
+    try {
+      await api.put(`/admin/categories/${editingCategory}`, {
+        name: categoryEditForm.name.trim(),
+        description: categoryEditForm.description.trim() || null,
+      });
+      setNotice('Category updated.');
+      setEditingCategory(null);
+      setCategoryEditForm(null);
+      const { data } = await api.get('/admin/categories');
+      setAdminCategories(data);
+    } catch (requestError) {
+      setFormError(requestError.response?.data?.message || 'Category could not be updated.');
+    } finally {
+      setSavingCategory(false);
+    }
+  };
+
+  const deactivateCategory = async (category) => {
+    if (!window.confirm(`Deactivate "${category.name}"? It will no longer appear in the complaint submission form, but existing complaints keep their category.`)) return;
+    setFormError('');
+    setNotice('');
+    try {
+      await api.patch(`/admin/categories/${category.id}/deactivate`);
+      setNotice(`"${category.name}" was deactivated.`);
+      const { data } = await api.get('/admin/categories');
+      setAdminCategories(data);
+    } catch (requestError) {
+      setFormError(requestError.response?.data?.message || 'Category could not be deactivated.');
+    }
+  };
+
+  const activateCategory = async (category) => {
+    setFormError('');
+    setNotice('');
+    try {
+      await api.patch(`/admin/categories/${category.id}/activate`);
+      setNotice(`"${category.name}" is available for submissions again.`);
+      const { data } = await api.get('/admin/categories');
+      setAdminCategories(data);
+    } catch (requestError) {
+      setFormError(requestError.response?.data?.message || 'Category could not be reactivated.');
+    }
+  };
+
   return (
     <DashboardLayout role="ADMIN"
-      title={isPeopleSection ? 'People & departments' : 'Campus overview'}
-      eyebrow={isPeopleSection ? 'Administration · People & departments' : 'Administration'}
+      title={isPeopleSection ? 'People & departments' : isCategoriesSection ? 'Complaint categories' : 'Campus overview'}
+      eyebrow={isPeopleSection ? 'Administration · People & departments' : isCategoriesSection ? 'Administration · Complaint categories' : 'Administration'}
       actions={<button className="button button-secondary button-small" type="button" onClick={loadDashboard} disabled={loading}>{loading ? 'Refreshing…' : 'Refresh data'}</button>}>
       {notice && <div className="form-alert form-alert-success" role="status">{notice}</div>}
       {formError && <div className="form-alert form-alert-error" role="alert">{formError}</div>}
@@ -403,6 +481,42 @@ function AdminPortalPage({ section = 'overview' }) {
               </table>
             </div>
             <p className="chart-note">Deactivation preserves historical complaint relationships. Administrator accounts cannot be edited or deactivated here. Complaint assignment and status changes are not exposed by the current backend.</p>
+          </section>}
+
+          {isCategoriesSection && <section className="panel-card" id="categories">
+            <div className="panel-heading"><div><p className="eyebrow">Category management</p><h2>Complaint categories</h2></div><span className="record-count">{adminCategories.length} categories</span></div>
+            <div className="admin-management-grid">
+              <form className="management-form" onSubmit={submitCategory}>
+                <h3>Add a category</h3>
+                <p>Active categories appear in the complaint submission form for students and faculty.</p>
+                <div className="field-group"><label htmlFor="category-name">Category name</label><input id="category-name" value={categoryForm.name} onChange={(event) => setCategoryForm({ ...categoryForm, name: event.target.value })} required maxLength="120" /></div>
+                <div className="field-group"><label htmlFor="category-description">Description <span className="optional-label">Optional</span></label><textarea id="category-description" rows="3" maxLength="500" value={categoryForm.description} onChange={(event) => setCategoryForm({ ...categoryForm, description: event.target.value })} /></div>
+                <button className="button button-secondary button-small" type="submit" disabled={savingCategory}>{savingCategory ? 'Saving…' : 'Add category'}</button>
+                <div className="department-list">
+                  {adminCategories.length === 0 && <p className="chart-empty">No categories configured yet.</p>}
+                  {adminCategories.map((category) => <div className="department-list-item" key={category.id}>
+                    {editingCategory === category.id ? (
+                      <form className="department-edit-form" onSubmit={submitCategoryUpdate}>
+                        <input aria-label="Category name" value={categoryEditForm.name} maxLength="120" required onChange={(event) => setCategoryEditForm({ ...categoryEditForm, name: event.target.value })} />
+                        <input aria-label="Category description" value={categoryEditForm.description} maxLength="500" placeholder="Description (optional)" onChange={(event) => setCategoryEditForm({ ...categoryEditForm, description: event.target.value })} />
+                        <button className="button button-primary button-small" type="submit" disabled={savingCategory}>{savingCategory ? 'Saving…' : 'Save'}</button>
+                        <button className="button button-quiet button-small" type="button" onClick={() => setEditingCategory(null)}>Cancel</button>
+                      </form>
+                    ) : (
+                      <>
+                        <span><AppIcon name="clipboard" size={16} /> {category.name}<small>{category.active ? 'Active' : 'Inactive'}</small></span>
+                        <div className="management-actions">
+                          <button className="button button-quiet button-small" type="button" onClick={() => startEditingCategory(category)}>Edit</button>
+                          {category.active && <button className="button button-quiet button-small" type="button" onClick={() => deactivateCategory(category)}>Deactivate</button>}
+                          {!category.active && <button className="button button-quiet button-small" type="button" onClick={() => activateCategory(category)}>Reactivate</button>}
+                        </div>
+                      </>
+                    )}
+                  </div>)}
+                </div>
+              </form>
+            </div>
+            <p className="chart-note">Deactivating a category hides it from the submission form but preserves category data on existing complaints.</p>
           </section>}
         </>
       )}

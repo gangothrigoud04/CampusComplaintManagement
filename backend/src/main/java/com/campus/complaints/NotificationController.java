@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 
 @RestController
 @RequestMapping("/api/notifications")
@@ -44,7 +45,7 @@ public class NotificationController {
 
     @PatchMapping("/read-all")
     public MarkAllReadResponse markAllRead(@AuthenticationPrincipal AuthenticatedUser principal) {
-        LocalDateTime readAt = LocalDateTime.now();
+        LocalDateTime readAt = LocalDateTime.now(ZoneOffset.UTC);
         int updated = notificationService.markAllRead(principal.id(), readAt);
         return new MarkAllReadResponse(updated, updated == 0 ? null : readAt);
     }
